@@ -60,9 +60,93 @@ pack.addSyncTable({
     name: "SyncOpportunities",
     description: "Sync opportunities from Copper",
     cacheTtlSecs: 0, // don't cache results
-    parameters: [], // we always want to sync all opportunities
-    execute: async function ([], context) {
-      return formulas.syncOpportunities(context);
+    parameters: [
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "assignee",
+        description: "Filter by assignee (email address)",
+        optional: true,
+        autocomplete: async function (context) {
+          return formulas.autocompleteUsers(context);
+        },
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "status",
+        description:
+          "Filter by opportunity status (Open, Won, Lost, or Abandoned)",
+        optional: true,
+        autocomplete: constants.STATUS_OPTIONS,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "pipeline",
+        description: "Filter by pipeline name",
+        optional: true,
+        autocomplete: async function (context) {
+          return formulas.autocompletePipelines(context);
+        },
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "tags",
+        description:
+          'Filter by tags (comma-separated for multiple, e.g. "urgent, enterprise")',
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "createdAfter",
+        description:
+          "Only include opportunities created on or after this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "createdBefore",
+        description:
+          "Only include opportunities created on or before this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "modifiedAfter",
+        description:
+          "Only include opportunities modified on or after this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "modifiedBefore",
+        description:
+          "Only include opportunities modified on or before this date",
+        optional: true,
+      }),
+    ],
+    execute: async function (
+      [
+        assignee,
+        status,
+        pipeline,
+        tags,
+        createdAfter,
+        createdBefore,
+        modifiedAfter,
+        modifiedBefore,
+      ],
+      context
+    ) {
+      return formulas.syncOpportunities(
+        context,
+        assignee,
+        status,
+        pipeline,
+        tags,
+        createdAfter,
+        createdBefore,
+        modifiedAfter,
+        modifiedBefore
+      );
     },
   },
 });
@@ -80,9 +164,79 @@ pack.addSyncTable({
     name: "SyncCompanies",
     description: "Sync companies from Copper",
     cacheTtlSecs: 0,
-    parameters: [],
-    execute: async function ([], context) {
-      return formulas.syncCompanies(context);
+    parameters: [
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "assignee",
+        description: "Filter by assignee (email address)",
+        optional: true,
+        autocomplete: async function (context) {
+          return formulas.autocompleteUsers(context);
+        },
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "contactType",
+        description: "Filter by contact type",
+        optional: true,
+        autocomplete: async function (context) {
+          return formulas.autocompleteContactTypes(context);
+        },
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "tags",
+        description:
+          'Filter by tags (comma-separated for multiple, e.g. "partner, enterprise")',
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "createdAfter",
+        description: "Only include companies created on or after this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "createdBefore",
+        description: "Only include companies created on or before this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "modifiedAfter",
+        description: "Only include companies modified on or after this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "modifiedBefore",
+        description: "Only include companies modified on or before this date",
+        optional: true,
+      }),
+    ],
+    execute: async function (
+      [
+        assignee,
+        contactType,
+        tags,
+        createdAfter,
+        createdBefore,
+        modifiedAfter,
+        modifiedBefore,
+      ],
+      context
+    ) {
+      return formulas.syncCompanies(
+        context,
+        assignee,
+        contactType,
+        tags,
+        createdAfter,
+        createdBefore,
+        modifiedAfter,
+        modifiedBefore
+      );
     },
   },
 });
@@ -100,9 +254,79 @@ pack.addSyncTable({
     name: "SyncPeople",
     description: "Sync people from Copper",
     cacheTtlSecs: 0,
-    parameters: [],
-    execute: async function ([], context) {
-      return formulas.syncPeople(context);
+    parameters: [
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "assignee",
+        description: "Filter by assignee (email address)",
+        optional: true,
+        autocomplete: async function (context) {
+          return formulas.autocompleteUsers(context);
+        },
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "contactType",
+        description: "Filter by contact type",
+        optional: true,
+        autocomplete: async function (context) {
+          return formulas.autocompleteContactTypes(context);
+        },
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.String,
+        name: "tags",
+        description:
+          'Filter by tags (comma-separated for multiple, e.g. "prospect, vip")',
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "createdAfter",
+        description: "Only include people created on or after this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "createdBefore",
+        description: "Only include people created on or before this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "modifiedAfter",
+        description: "Only include people modified on or after this date",
+        optional: true,
+      }),
+      coda.makeParameter({
+        type: coda.ParameterType.Date,
+        name: "modifiedBefore",
+        description: "Only include people modified on or before this date",
+        optional: true,
+      }),
+    ],
+    execute: async function (
+      [
+        assignee,
+        contactType,
+        tags,
+        createdAfter,
+        createdBefore,
+        modifiedAfter,
+        modifiedBefore,
+      ],
+      context
+    ) {
+      return formulas.syncPeople(
+        context,
+        assignee,
+        contactType,
+        tags,
+        createdAfter,
+        createdBefore,
+        modifiedAfter,
+        modifiedBefore
+      );
     },
   },
 });
