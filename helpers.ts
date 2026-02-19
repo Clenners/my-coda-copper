@@ -217,6 +217,20 @@ export function stripAndLowercase(stringToModify: string): string {
 }
 
 /**
+ * Converts a Date object (from Coda's ParameterType.Date) to a Unix timestamp
+ * in seconds, as required by the Copper API for date-range filter parameters.
+ */
+export function dateToUnixTimestamp(date: Date): number {
+  const ms = date.getTime();
+  if (isNaN(ms)) {
+    throw new coda.UserVisibleError(
+      `Could not parse the provided date. Please use the date picker.`
+    );
+  }
+  return Math.round(ms / 1000);
+}
+
+/**
  * Generates a list of items separated by commas and "and" or "or"
  */
 export function humanReadableList(

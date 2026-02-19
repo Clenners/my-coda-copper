@@ -8,11 +8,67 @@ import * as schemas from "./schemas";
 /*                            Sync Table Functions                            */
 /* -------------------------------------------------------------------------- */
 
-export async function syncOpportunities(context: coda.SyncExecutionContext) {
+export async function syncOpportunities(
+  context: coda.SyncExecutionContext,
+  assigneeEmail?: string,
+  status?: string,
+  pipelineName?: string,
+  tags?: string,
+  createdAfter?: Date,
+  createdBefore?: Date,
+  modifiedAfter?: Date,
+  modifiedBefore?: Date
+) {
   // If there is a previous continuation, grab its page number. Otherwise,
   // start at page 1.
   let pageNumber: number =
     (context.sync.continuation?.pageNumber as number) || 1;
+
+  // Build optional filter parameters for the Copper API
+  let filters: { [key: string]: any } = {};
+  if (assigneeEmail) {
+    const users = await helpers.getCopperUsers(context);
+    const assignee = users.find((u) => u.email === assigneeEmail);
+    if (!assignee)
+      throw new coda.UserVisibleError(
+        `No Copper user found with email "${assigneeEmail}".`
+      );
+    filters.assignee_ids = [assignee.id];
+  }
+  if (status) filters.statuses = [status];
+  if (pipelineName) {
+    const pipelinesLookup = await helpers.callApiBasicCached(
+      context,
+      "pipelines"
+    );
+    const pipeline = pipelinesLookup.find(
+      (p) => p.name.toLowerCase() === pipelineName.toLowerCase()
+    );
+    if (!pipeline)
+      throw new coda.UserVisibleError(
+        `No pipeline named "${pipelineName}". Options: ${helpers.humanReadableList(
+          pipelinesLookup.map((p) => p.name)
+        )}.`
+      );
+    filters.pipeline_ids = [pipeline.id];
+  }
+  if (tags)
+    filters.tags = tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+  if (createdAfter)
+    filters.minimum_created_date =
+      helpers.dateToUnixTimestamp(createdAfter);
+  if (createdBefore)
+    filters.maximum_created_date =
+      helpers.dateToUnixTimestamp(createdBefore);
+  if (modifiedAfter)
+    filters.minimum_modified_date =
+      helpers.dateToUnixTimestamp(modifiedAfter);
+  if (modifiedBefore)
+    filters.maximum_modified_date =
+      helpers.dateToUnixTimestamp(modifiedBefore);
 
   // Get a page of results, as well as all the background info we'll need to enrich
   // the records we get back from the Copper API
@@ -33,6 +89,7 @@ export async function syncOpportunities(context: coda.SyncExecutionContext) {
       // A feature of the Copper API that makes it simpler to manage certain custom
       // field types like select list.
       custom_field_computed_values: true,
+      ...filters,
     }),
     helpers.getCopperUsers(context),
     helpers.callApiBasicCached(context, "account"),
@@ -69,11 +126,65 @@ export async function syncOpportunities(context: coda.SyncExecutionContext) {
   };
 }
 
-export async function syncCompanies(context: coda.SyncExecutionContext) {
+export async function syncCompanies(
+  context: coda.SyncExecutionContext,
+  assigneeEmail?: string,
+  contactTypeName?: string,
+  tags?: string,
+  createdAfter?: Date,
+  createdBefore?: Date,
+  modifiedAfter?: Date,
+  modifiedBefore?: Date
+) {
   // If there is a previous continuation, grab its page number. Otherwise,
   // start at page 1.
   let pageNumber: number =
     (context.sync.continuation?.pageNumber as number) || 1;
+
+  // Build optional filter parameters for the Copper API
+  let filters: { [key: string]: any } = {};
+  if (assigneeEmail) {
+    const users = await helpers.getCopperUsers(context);
+    const assignee = users.find((u) => u.email === assigneeEmail);
+    if (!assignee)
+      throw new coda.UserVisibleError(
+        `No Copper user found with email "${assigneeEmail}".`
+      );
+    filters.assignee_ids = [assignee.id];
+  }
+  if (contactTypeName) {
+    const contactTypes = await helpers.callApiBasicCached(
+      context,
+      "contact_types"
+    );
+    const ct = contactTypes.find(
+      (c) => c.name.toLowerCase() === contactTypeName.toLowerCase()
+    );
+    if (!ct)
+      throw new coda.UserVisibleError(
+        `No contact type named "${contactTypeName}". Options: ${helpers.humanReadableList(
+          contactTypes.map((c) => c.name)
+        )}.`
+      );
+    filters.contact_type_ids = [ct.id];
+  }
+  if (tags)
+    filters.tags = tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+  if (createdAfter)
+    filters.minimum_created_date =
+      helpers.dateToUnixTimestamp(createdAfter);
+  if (createdBefore)
+    filters.maximum_created_date =
+      helpers.dateToUnixTimestamp(createdBefore);
+  if (modifiedAfter)
+    filters.minimum_modified_date =
+      helpers.dateToUnixTimestamp(modifiedAfter);
+  if (modifiedBefore)
+    filters.maximum_modified_date =
+      helpers.dateToUnixTimestamp(modifiedBefore);
 
   // Get a page of results, the Copper account info we'll need for building URLs,
   // the list of users who might be "assignees", and any custom fields
@@ -84,6 +195,7 @@ export async function syncCompanies(context: coda.SyncExecutionContext) {
         page_number: pageNumber,
         sort_by: "name",
         custom_field_computed_values: true,
+        ...filters,
       }),
       helpers.callApiBasicCached(context, "account"),
       helpers.getCopperUsers(context),
@@ -113,11 +225,65 @@ export async function syncCompanies(context: coda.SyncExecutionContext) {
   };
 }
 
-export async function syncPeople(context: coda.SyncExecutionContext) {
+export async function syncPeople(
+  context: coda.SyncExecutionContext,
+  assigneeEmail?: string,
+  contactTypeName?: string,
+  tags?: string,
+  createdAfter?: Date,
+  createdBefore?: Date,
+  modifiedAfter?: Date,
+  modifiedBefore?: Date
+) {
   // If there is a previous continuation, grab its page number. Otherwise,
   // start at page 1.
   let pageNumber: number =
     (context.sync.continuation?.pageNumber as number) || 1;
+
+  // Build optional filter parameters for the Copper API
+  let filters: { [key: string]: any } = {};
+  if (assigneeEmail) {
+    const users = await helpers.getCopperUsers(context);
+    const assignee = users.find((u) => u.email === assigneeEmail);
+    if (!assignee)
+      throw new coda.UserVisibleError(
+        `No Copper user found with email "${assigneeEmail}".`
+      );
+    filters.assignee_ids = [assignee.id];
+  }
+  if (contactTypeName) {
+    const contactTypes = await helpers.callApiBasicCached(
+      context,
+      "contact_types"
+    );
+    const ct = contactTypes.find(
+      (c) => c.name.toLowerCase() === contactTypeName.toLowerCase()
+    );
+    if (!ct)
+      throw new coda.UserVisibleError(
+        `No contact type named "${contactTypeName}". Options: ${helpers.humanReadableList(
+          contactTypes.map((c) => c.name)
+        )}.`
+      );
+    filters.contact_type_ids = [ct.id];
+  }
+  if (tags)
+    filters.tags = tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+  if (createdAfter)
+    filters.minimum_created_date =
+      helpers.dateToUnixTimestamp(createdAfter);
+  if (createdBefore)
+    filters.maximum_created_date =
+      helpers.dateToUnixTimestamp(createdBefore);
+  if (modifiedAfter)
+    filters.minimum_modified_date =
+      helpers.dateToUnixTimestamp(modifiedAfter);
+  if (modifiedBefore)
+    filters.maximum_modified_date =
+      helpers.dateToUnixTimestamp(modifiedBefore);
 
   // Get a page of results, as well as all the background info we'll need to enrich
   // the records we get back from the Copper API
@@ -128,6 +294,7 @@ export async function syncPeople(context: coda.SyncExecutionContext) {
         page_number: pageNumber,
         sort_by: "name",
         custom_field_computed_values: true,
+        ...filters,
       }),
       helpers.getCopperUsers(context),
       helpers.callApiBasicCached(context, "account"),
@@ -608,6 +775,20 @@ export async function autocompletePipelineStages(
         (pipeline.id as string) === (opportunity.pipeline_id as string)
     )
     .stages.map((stage) => stage.name);
+}
+
+export async function autocompletePipelines(
+  context: coda.ExecutionContext
+): Promise<string[]> {
+  let pipelines = await helpers.callApiBasicCached(context, "pipelines");
+  return pipelines.map((pipeline) => pipeline.name);
+}
+
+export async function autocompleteContactTypes(
+  context: coda.ExecutionContext
+): Promise<string[]> {
+  let contactTypes = await helpers.callApiBasicCached(context, "contact_types");
+  return contactTypes.map((ct) => ct.name);
 }
 
 export async function autocompleteCustomFields(
